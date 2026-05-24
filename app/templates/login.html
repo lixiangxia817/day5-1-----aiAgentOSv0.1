@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cnAgentOS - 后台管理系统</title>
+    <link rel="stylesheet" href="/static/dist/layui-v2.13.6/layui/css/layui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        }
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .geometric-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .geometric-shape {
+            position: absolute;
+            border: 2px solid rgba(59, 130, 246, 0.1);
+            animation: float 20s infinite ease-in-out;
+        }
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            top: -100px;
+            left: -100px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+        }
+        .shape-2 {
+            width: 400px;
+            height: 400px;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            bottom: -150px;
+            right: -150px;
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            animation-delay: -5s;
+        }
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            top: 30%;
+            right: 20%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            animation-delay: -10s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+        .glow-orb {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: pulse 8s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb-1 {
+            background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+            top: -200px;
+            left: -100px;
+        }
+        .orb-2 {
+            background: radial-gradient(circle, #9333ea 0%, transparent 70%);
+            bottom: -200px;
+            right: -100px;
+            animation-delay: -4s;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+        .login-container {
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 45px 40px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            transform-style: preserve-3d;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .login-box:hover {
+            transform: translateY(-5px) rotateX(2deg);
+            box-shadow: 
+                0 35px 60px -15px rgba(0, 0, 0, 0.6),
+                0 0 30px rgba(59, 130, 246, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            box-shadow: 
+                0 10px 30px rgba(59, 130, 246, 0.4),
+                0 0 60px rgba(139, 92, 246, 0.2);
+            animation: logoBounce 3s ease-in-out infinite;
+        }
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.02); }
+        }
+        .login-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .login-header p {
+            color: rgba(148, 163, 184, 0.9);
+            font-size: 14px;
+        }
+        .login-form {
+            margin-top: 20px;
+        }
+        .layui-form-item {
+            margin-bottom: 22px;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 18px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        .layui-input {
+            height: 52px;
+            font-size: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            padding-left: 55px !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .layui-input::placeholder {
+            color: rgba(148, 163, 184, 0.6);
+        }
+        .layui-input:focus {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 
+                0 0 0 4px rgba(59, 130, 246, 0.2),
+                0 0 20px rgba(59, 130, 246, 0.15);
+            outline: none;
+        }
+        .layui-input:focus + i {
+            color: #3b82f6;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            cursor: pointer;
+            z-index: 10;
+            transition: color 0.3s;
+        }
+        .password-toggle:hover {
+            color: #3b82f6;
+        }
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .forgot-password {
+            color: #60a5fa;
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .forgot-password:hover {
+            color: #3b82f6;
+        }
+        .layui-btn-primary {
+            height: 54px;
+            font-size: 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 2px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .layui-btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        .layui-btn-primary:hover::before {
+            left: 100%;
+        }
+        .layui-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 40px rgba(59, 130, 246, 0.4),
+                0 0 60px rgba(139, 92, 246, 0.2);
+        }
+        .layui-btn-primary:active {
+            transform: translateY(0);
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+        }
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .divider-text {
+            padding: 0 15px;
+            color: #64748b;
+            font-size: 12px;
+        }
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .social-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .social-btn:hover {
+            transform: translateY(-3px);
+            color: white;
+        }
+        .social-btn.github:hover {
+            background: #333;
+            border-color: #333;
+        }
+        .social-btn.google:hover {
+            background: #ea4335;
+            border-color: #ea4335;
+        }
+        .social-btn.wechat:hover {
+            background: #07c160;
+            border-color: #07c160;
+        }
+        .login-tips {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: #64748b;
+            font-size: 12px;
+        }
+        .login-tips span {
+            color: #60a5fa;
+            font-weight: 500;
+        }
+        .error-msg {
+            display: none;
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            color: #fca5a5;
+            font-size: 13px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        .error-msg.show {
+            display: block;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 35px 25px;
+                margin: 15px;
+            }
+            .login-header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="geometric-bg">
+        <div class="geometric-shape shape-1"></div>
+        <div class="geometric-shape shape-2"></div>
+        <div class="geometric-shape shape-3"></div>
+    </div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1>cnAgentOS</h1>
+                <p>智能瞭望与问数系统 - 后台管理</p>
+            </div>
+            
+            <div class="error-msg" id="errorMsg"></div>
+            
+            <form class="login-form" id="loginForm" method="post">
+                <input type="hidden" name="_xsrf" value="{{ xsrf_token }}">
+                
+                <div class="layui-form-item">
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" id="username" 
+                               class="layui-input" placeholder="请输入用户名" 
+                               autocomplete="off">
+                    </div>
+                </div>
+                
+                <div class="layui-form-item">
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" id="password" 
+                               class="layui-input" placeholder="请输入密码" 
+                               autocomplete="off">
+                        <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+                    </div>
+                </div>
+                
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember" style="display:none;">
+                        <span>记住密码</span>
+                    </label>
+                    <a href="#" class="forgot-password">忘记密码？</a>
+                </div>
+                
+                <div class="layui-form-item">
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid" 
+                            id="loginBtn">
+                        <i class="fas fa-paper-plane" style="margin-right:8px;"></i>
+                        登 录
+                    </button>
+                </div>
+            </form>
+            
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">其他登录方式</span>
+                <div class="divider-line"></div>
+            </div>
+            
+            <div class="social-login">
+                <div class="social-btn github" title="GitHub">
+                    <i class="fab fa-github"></i>
+                </div>
+                <div class="social-btn google" title="Google">
+                    <i class="fab fa-google"></i>
+                </div>
+                <div class="social-btn wechat" title="微信">
+                    <i class="fab fa-weixin"></i>
+                </div>
+            </div>
+            
+            <div class="login-tips">
+                默认账号：<span>admin</span> 密码：<span>admin888</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/dist/layui-v2.13.6/layui/layui.js"></script>
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+        
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.density = Math.random() * 30 + 1;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(96, 165, 250, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                
+                if (mouse.x !== null && mouse.y !== null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < mouse.radius) {
+                        let forceDirectionX = dx / distance;
+                        let forceDirectionY = dy / distance;
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= forceDirectionX * force * 2;
+                        this.y -= forceDirectionY * force * 2;
+                    }
+                }
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            const numberOfParticles = Math.floor((canvas.width * canvas.height) / 15000);
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function connectParticles() {
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 120) {
+                        let opacity = 1 - distance / 120;
+                        ctx.strokeStyle = `rgba(96, 165, 250, ${opacity * 0.3})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let particle of particles) {
+                particle.update();
+                particle.draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animate);
+        }
+        
+        initParticles();
+        animate();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+        
+        const passwordToggle = document.getElementById('passwordToggle');
+        const passwordInput = document.getElementById('password');
+        
+        passwordToggle.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                this.classList.remove('fa-eye');
+                this.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                this.classList.remove('fa-eye-slash');
+                this.classList.add('fa-eye');
+            }
+        });
+    </script>
+    <script>
+        layui.use(['layer'], function() {
+            var layer = layui.layer;
+            
+            var loginBtn = document.getElementById('loginBtn');
+            var loginForm = document.getElementById('loginForm');
+            var errorMsg = document.getElementById('errorMsg');
+            
+            loginBtn.addEventListener('click', function() {
+                var username = document.getElementById('username').value.trim();
+                var password = document.getElementById('password').value;
+                
+                if (!username) {
+                    showError('请输入用户名');
+                    return;
+                }
+                if (!password) {
+                    showError('请输入密码');
+                    return;
+                }
+                
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>登录中...';
+                loginBtn.disabled = true;
+                
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/auth/login', true);
+                xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                
+                var formData = new FormData(loginForm);
+                var params = new URLSearchParams(formData).toString();
+                
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        loginBtn.innerHTML = '<i class="fas fa-paper-plane" style="margin-right:8px;"></i>登 录';
+                        loginBtn.disabled = false;
+                        
+                        if (xhr.status === 200) {
+                            try {
+                                var response = JSON.parse(xhr.responseText);
+                                if (response.code === 0) {
+                                    layer.msg(response.msg, {icon: 1}, function() {
+                                        window.location.href = response.url;
+                                    });
+                                } else {
+                                    showError(response.msg);
+                                }
+                            } catch (e) {
+                                showError('登录失败，请重试');
+                            }
+                        } else {
+                            try {
+                                var response = JSON.parse(xhr.responseText);
+                                showError(response.msg || '登录失败');
+                            } catch (e) {
+                                showError('登录失败，请重试');
+                            }
+                        }
+                    }
+                };
+                
+                xhr.send(params);
+            });
+            
+            function showError(msg) {
+                errorMsg.textContent = msg;
+                errorMsg.classList.add('show');
+                setTimeout(function() {
+                    errorMsg.classList.remove('show');
+                }, 3000);
+            }
+            
+            document.getElementById('password').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

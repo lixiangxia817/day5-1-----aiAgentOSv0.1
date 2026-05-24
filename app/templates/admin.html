@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cnAgentOS - 后台管理系统</title>
+    <link rel="stylesheet" href="/static/dist/layui-v2.13.6/layui/css/layui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --header-bg: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --sidebar-bg: #1f2937;
+            --sidebar-item-bg: #374151;
+            --sidebar-active: #3b82f6;
+            --body-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        [data-theme="dark"] {
+            --header-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --sidebar-bg: #0f172a;
+            --sidebar-item-bg: #1e293b;
+            --body-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--body-bg);
+            transition: background 0.3s ease, color 0.3s ease;
+            color: var(--text-primary);
+        }
+        
+        .theme-transition {
+            transition: all 0.3s ease !important;
+        }
+        
+        .layui-layout-admin .layui-header {
+            background: var(--header-bg);
+            box-shadow: var(--shadow-lg);
+            height: 70px;
+            z-index: 1000;
+        }
+        
+        .layui-header .layui-logo {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 0 30px;
+            height: 70px;
+            line-height: 70px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .layui-nav-item a {
+            color: rgba(255,255,255,0.9) !important;
+            height: 70px;
+            line-height: 70px;
+            transition: all 0.3s ease;
+        }
+        
+        .layui-nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .top-btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .top-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .layui-side {
+            background: var(--sidebar-bg);
+            width: 240px;
+            top: 70px;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        
+        .layui-side.collapsed {
+            width: 70px;
+        }
+        
+        .layui-side-scroll {
+            width: 260px;
+            transition: width 0.3s ease;
+        }
+        
+        .layui-side.collapsed .layui-side-scroll {
+            width: 90px;
+        }
+        
+        .sidebar-profile {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .sidebar-avatar {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .sidebar-name {
+            color: #f9fafb;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .sidebar-role {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .layui-side.collapsed .sidebar-profile,
+        .layui-side.collapsed .sidebar-text {
+            display: none;
+        }
+        
+        .layui-nav-tree {
+            width: 240px;
+            background: transparent;
+            padding: 10px 0;
+        }
+        
+        .layui-side.collapsed .layui-nav-tree {
+            width: 70px;
+        }
+        
+        .layui-nav-tree .layui-nav-item {
+            margin: 2px 8px;
+            border-radius: 8px;
+        }
+        
+        .layui-nav-tree .layui-nav-item a {
+            color: #9ca3af;
+            height: 48px;
+            line-height: 48px;
+            padding: 0 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .layui-nav-tree .layui-nav-item a i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .layui-nav-tree .layui-nav-item a:hover {
+            color: white;
+            background: var(--sidebar-item-bg);
+        }
+        
+        .layui-nav-tree .layui-nav-item.layui-nav-itemed > a,
+        .layui-nav-tree .layui-nav-item.layui-this > a {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%) !important;
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .layui-nav-tree .layui-nav-child dd.layui-this a, 
+        .layui-nav-tree .layui-nav-child dd.layui-this {
+            background: transparent;
+        }
+        
+        .layui-nav-tree .layui-nav-child a {
+            padding-left: 52px !important;
+        }
+        
+        .layui-side.collapsed .layui-nav-tree .layui-nav-child,
+        .layui-side.collapsed .layui-nav-tree .sidebar-text,
+        .layui-side.collapsed .layui-nav-tree .layui-nav-more {
+            display: none !important;
+        }
+        
+        .layui-body {
+            left: 240px;
+            top: 70px;
+            background: var(--body-bg);
+            transition: left 0.3s ease, background 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .layui-body.expanded {
+            left: 70px;
+        }
+        
+        .breadcrumb-wrapper {
+            padding: 12px 24px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .breadcrumb a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .breadcrumb .separator {
+            color: var(--border-color);
+        }
+        
+        .breadcrumb .current {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .quick-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--body-bg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-action-btn:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        
+        .tabs-container {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 4px;
+            overflow-x: auto;
+            min-height: 42px;
+        }
+        
+        .tabs-container::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-track {
+            background: var(--body-bg);
+        }
+        
+        .tabs-container::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+        
+        .tab-item {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .tab-item:hover {
+            background: var(--body-bg);
+            color: var(--text-primary);
+        }
+        
+        .tab-item.active {
+            background: var(--body-bg);
+            color: #3b82f6;
+            font-weight: 500;
+        }
+        
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 1px;
+        }
+        
+        .tab-close {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-item:hover .tab-close {
+            opacity: 1;
+        }
+        
+        .tab-close:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        .main-content {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+        
+        .main-iframe {
+            width: 100%;
+            height: 100%;
+            min-height: calc(100vh - 70px - 42px - 49px);
+            border: none;
+            overflow: hidden;
+            background: transparent;
+        }
+        
+        .nav-badge {
+            position: absolute;
+            top: 16px;
+            right: 10px;
+            min-width: 20px;
+            height: 20px;
+            line-height: 20px;
+            padding: 0 6px;
+            font-size: 11px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        .theme-toggle {
+            position: relative;
+        }
+        
+        #themeBtn {
+            transition: transform 0.3s ease;
+        }
+        
+        #themeBtn:hover {
+            transform: rotate(180deg);
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 360px;
+            max-height: 480px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 9999;
+            transform: translateX(420px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        .notification-panel.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .notification-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .notification-mark-read {
+            font-size: 12px;
+            color: #3b82f6;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        .notification-mark-read:hover {
+            text-decoration: underline;
+        }
+        
+        .notification-list {
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .notification-item:hover {
+            background: var(--body-bg);
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item.unread {
+            background: rgba(59, 130, 246, 0.05);
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+        
+        .notification-icon.info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        
+        .notification-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .notification-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .notification-title {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+        
+        .notification-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .notification-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+        
+        .quick-panel {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            z-index: 900;
+        }
+        
+        .quick-panel-trigger {
+            width: 40px;
+            height: 120px;
+            background: linear-gradient(180deg, #3b82f6 0%, #8b5cf6 100%);
+            border-radius: 8px 0 0 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            gap: 4px;
+            font-size: 12px;
+            box-shadow: -4px 0 20px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .quick-panel-trigger:hover {
+            width: 48px;
+        }
+        
+        .quick-panel-content {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%) translateX(20px);
+            width: 280px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .quick-panel:hover .quick-panel-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0);
+        }
+        
+        .quick-panel-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .quick-shortcuts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .quick-shortcut {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        
+        .quick-shortcut:hover {
+            background: var(--body-bg);
+            color: #3b82f6;
+        }
+        
+        .quick-shortcut i {
+            font-size: 20px;
+        }
+        
+        .quick-shortcut span {
+            font-size: 11px;
+        }
+        
+        @keyframes welcomeFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .welcome-container {
+            padding: 30px;
+            animation: welcomeFadeIn 0.5s ease;
+        }
+        
+        .welcome-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 40%, rgba(59, 130, 246, 0.05) 100%);
+            pointer-events: none;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: white;
+        }
+        
+        .stat-icon.users {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .stat-icon.data {
+            background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+        
+        .stat-icon.model {
+            background: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+        }
+        
+        .stat-icon.qa {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+        <div class="layui-header">
+            <div class="layui-logo">
+                <div class="header-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                cnAgentOS
+            </div>
+            
+            <ul class="layui-nav layui-layout-left" style="margin-left: 10px;">
+                <li class="layui-nav-item top-btn" id="sidebarToggle">
+                    <a href="javascript:void(0)">
+                        <i class="fas fa-bars" style="font-size: 18px;"></i>
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="layui-nav layui-layout-right" style="padding-right: 15px;">
+                <li class="layui-nav-item top-btn">
+                    <a href="javascript:void(0)" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                    </a>
+                </li>
+                <li class="layui-nav-item top-btn theme-toggle">
+                    <a href="javascript:void(0)" id="themeBtn">
+                        <i class="fas fa-moon"></i>
+                    </a>
+                </li>
+                <li class="layui-nav-item top-btn" id="notificationBtn">
+                    <a href="javascript:void(0)">
+                        <i class="fas fa-bell"></i>
+                        <span class="nav-badge">3</span>
+                    </a>
+                </li>
+                <li class="layui-nav-item top-btn" id="fullscreenBtn">
+                    <a href="javascript:void(0)">
+                        <i class="fas fa-expand"></i>
+                    </a>
+                </li>
+                <li class="layui-nav-item">
+                    <a href="javascript:void(0)">
+                        <span class="user-avatar">{{ current_user[:1].upper() }}</span>
+                        {{ current_user }}
+                    </a>
+                </li>
+                <li class="layui-nav-item top-btn">
+                    <a href="/auth/logout" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">
+                <span><i class="fas fa-bell" style="margin-right:8px;"></i>消息通知</span>
+                <span class="notification-mark-read" id="markAllRead">全部已读</span>
+            </div>
+            <div class="notification-list">
+                <div class="notification-item unread">
+                    <div class="notification-icon info">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">系统更新通知</div>
+                        <div class="notification-desc">cnAgentOS v1.1 版本已发布，新增多项功能</div>
+                        <div class="notification-time">2分钟前</div>
+                    </div>
+                </div>
+                <div class="notification-item unread">
+                    <div class="notification-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">数据采集完成</div>
+                        <div class="notification-desc">瞭望源 "科技新闻" 采集任务已完成</div>
+                        <div class="notification-time">15分钟前</div>
+                    </div>
+                </div>
+                <div class="notification-item unread">
+                    <div class="notification-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">Token 用量提醒</div>
+                        <div class="notification-desc">本月模型 API 调用已达到 80% 配额</div>
+                        <div class="notification-time">1小时前</div>
+                    </div>
+                </div>
+                <div class="notification-item">
+                    <div class="notification-icon info">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">新用户注册</div>
+                        <div class="notification-desc">用户 "test01" 已完成注册并激活</div>
+                        <div class="notification-time">昨天</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="layui-side" id="sidebar">
+            <div class="layui-side-scroll">
+                <div class="sidebar-profile">
+                    <div class="sidebar-avatar">{{ current_user[:1].upper() }}</div>
+                    <div class="sidebar-name">{{ current_user }}</div>
+                    <div class="sidebar-role">系统管理员</div>
+                </div>
+                
+                <ul class="layui-nav layui-nav-tree" lay-filter="sideMenu">
+                    <li class="layui-nav-item layui-nav-itemed">
+                        <a href="javascript:void(0)" data-url="/admin/welcome" data-title="首页">
+                            <i class="fas fa-home"></i>
+                            <span class="sidebar-text">首页</span>
+                        </a>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0)">
+                            <i class="fas fa-users-cog"></i>
+                            <span class="sidebar-text">系统管理</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:void(0)" data-url="/admin/users" data-title="用户管理"><span class="sidebar-text">用户管理</span></a></dd>
+                            <dd><a href="javascript:void(0)" data-url="/admin/roles" data-title="角色管理"><span class="sidebar-text">角色管理</span></a></dd>
+                            <dd><a href="javascript:void(0)" data-url="/admin/permissions" data-title="权限管理"><span class="sidebar-text">权限管理</span></a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0)">
+                            <i class="fas fa-puzzle-piece"></i>
+                            <span class="sidebar-text">功能管理</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:void(0)" data-url="/admin/functions" data-title="功能列表"><span class="sidebar-text">功能列表</span></a></dd>
+                            <dd><a href="javascript:void(0)" data-url="/admin/modules" data-title="模块管理"><span class="sidebar-text">模块管理</span></a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0)">
+                            <i class="fas fa-robot"></i>
+                            <span class="sidebar-text">数字员工</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:void(0)" data-url="/admin/models" data-title="模型管理"><span class="sidebar-text">模型管理</span></a></dd>
+                            <dd><a href="javascript:void(0)" data-url="/admin/models/chat" data-title="智能对话"><span class="sidebar-text">智能对话</span></a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0)">
+                            <i class="fas fa-binoculars"></i>
+                            <span class="sidebar-text">瞭望管理</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:void(0)" data-url="/admin/scout" data-title="瞭望源管理"><span class="sidebar-text">瞭望源管理</span></a></dd>
+                            <dd><a href="javascript:void(0)" data-url="/admin/scout/collect" data-title="数据采集"><span class="sidebar-text">数据采集</span></a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item">
+                        <a href="javascript:void(0)">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="sidebar-text">数据报表</span>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="javascript:void(0)" data-url="/admin/welcome" data-title="数据概览"><span class="sidebar-text">数据概览</span></a></dd>
+                        </dl>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="layui-body" id="mainBody">
+            <div class="breadcrumb-wrapper">
+                <div class="breadcrumb">
+                    <a href="javascript:void(0)" data-url="/admin/welcome"><i class="fas fa-home"></i> 首页</a>
+                    <span class="separator">/</span>
+                    <span class="current" id="breadcrumbCurrent">欢迎页面</span>
+                </div>
+                <div class="quick-actions">
+                    <div class="quick-action-btn" title="搜索">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="quick-action-btn" title="帮助">
+                        <i class="fas fa-question"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tabs-container" id="tabsContainer">
+                <div class="tab-item active" data-url="/admin/welcome">
+                    <span><i class="fas fa-home" style="margin-right:4px;"></i>首页</span>
+                </div>
+            </div>
+            
+            <div class="main-content" id="mainContent">
+                <div class="welcome-container" id="welcomePage">
+                    <div class="welcome-card">
+                        <div class="welcome-title">欢迎使用 cnAgentOS 智能瞭望与问数系统</div>
+                        <div class="welcome-subtitle">当前用户：{{ current_user }} | 系统版本：v1.1.0 | 当前时间：<span id="currentTime"></span></div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon users">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-value">1</div>
+                            <div class="stat-label">用户总数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon data">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">数据采集</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon model">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">模型调用</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon qa">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">智能问答</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <iframe class="main-iframe" id="mainIframe" name="mainIframe" style="display: none;"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <div class="quick-panel">
+        <div class="quick-panel-trigger">
+            <i class="fas fa-th-large"></i>
+            <span>快捷</span>
+        </div>
+        <div class="quick-panel-content">
+            <div class="quick-panel-title">快捷操作</div>
+            <div class="quick-shortcuts">
+                <div class="quick-shortcut" data-url="/admin/users">
+                    <i class="fas fa-user-plus"></i>
+                    <span>添加用户</span>
+                </div>
+                <div class="quick-shortcut" data-url="/admin/models">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>添加模型</span>
+                </div>
+                <div class="quick-shortcut" data-url="/admin/scout">
+                    <i class="fas fa-plus"></i>
+                    <span>添加瞭望</span>
+                </div>
+                <div class="quick-shortcut" data-url="/admin/models/chat">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>智能对话</span>
+                </div>
+                <div class="quick-shortcut" data-url="/admin/scout/collect">
+                    <i class="fas fa-play-circle"></i>
+                    <span>开始采集</span>
+                </div>
+                <div class="quick-shortcut">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/dist/layui-v2.13.6/layui/layui.js"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' + 
+                String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                String(now.getDate()).padStart(2, '0') + ' ' + 
+                String(now.getHours()).padStart(2, '0') + ':' + 
+                String(now.getMinutes()).padStart(2, '0') + ':' + 
+                String(now.getSeconds()).padStart(2, '0');
+            const timeEl = document.getElementById('currentTime');
+            if (timeEl) timeEl.textContent = timeStr;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+    <script>
+        layui.use(['element', 'layer'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+            var $ = layui.$;
+            
+            var sidebar = $('#sidebar');
+            var mainBody = $('#mainBody');
+            var mainIframe = $('#mainIframe')[0];
+            var welcomePage = $('#welcomePage');
+            var tabsContainer = $('#tabsContainer');
+            var isSidebarCollapsed = false;
+            
+            var savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                updateThemeIcon(savedTheme);
+            }
+            
+            $('#themeBtn').click(function() {
+                var currentTheme = document.documentElement.getAttribute('data-theme');
+                var newTheme = currentTheme === 'dark' ? '' : 'dark';
+                
+                document.body.classList.add('theme-transition');
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+                
+                setTimeout(function() {
+                    document.body.classList.remove('theme-transition');
+                }, 300);
+            });
+            
+            function updateThemeIcon(theme) {
+                var icon = theme === 'dark' ? 'fa-sun' : 'fa-moon';
+                $('#themeBtn i').removeClass('fa-moon fa-sun').addClass(icon);
+            }
+            
+            $('#sidebarToggle').click(function() {
+                if (isSidebarCollapsed) {
+                    sidebar.removeClass('collapsed');
+                    mainBody.removeClass('expanded');
+                    isSidebarCollapsed = false;
+                } else {
+                    sidebar.addClass('collapsed');
+                    mainBody.addClass('expanded');
+                    isSidebarCollapsed = true;
+                }
+            });
+            
+            element.on('nav(sideMenu)', function(elem) {
+                var url = elem.data('url');
+                var title = elem.data('title') || elem.text().trim();
+                
+                if (url) {
+                    if (title === '首页' || url === '/admin/welcome') {
+                        switchToWelcome();
+                    } else {
+                        openTab(url, title);
+                    }
+                }
+            });
+            
+            function switchToWelcome() {
+                welcomePage.show();
+                mainIframe.style.display = 'none';
+                $('#breadcrumbCurrent').text('欢迎页面');
+                
+                tabsContainer.find('.tab-item').removeClass('active');
+                tabsContainer.find('.tab-item[data-url="/admin/welcome"]').addClass('active');
+            }
+            
+            function openTab(url, title) {
+                var existingTab = tabsContainer.find('.tab-item[data-url="' + url + '"]');
+                
+                if (existingTab.length > 0) {
+                    tabsContainer.find('.tab-item').removeClass('active');
+                    existingTab.addClass('active');
+                } else {
+                    var newTab = $('<div class="tab-item" data-url="' + url + '"><span><i class="fas fa-file-alt" style="margin-right:4px;"></i>' + title + '</span><span class="tab-close"><i class="fas fa-times"></i></span></div>');
+                    tabsContainer.find('.tab-item').removeClass('active');
+                    tabsContainer.append(newTab);
+                    newTab.addClass('active');
+                    
+                    newTab.find('.tab-close').click(function(e) {
+                        e.stopPropagation();
+                        closeTab(url, newTab);
+                    });
+                }
+                
+                welcomePage.hide();
+                mainIframe.style.display = 'block';
+                mainIframe.src = url;
+                $('#breadcrumbCurrent').text(title);
+                
+                tabsContainer.scrollLeft(tabsContainer[0].scrollWidth);
+            }
+            
+            function closeTab(url, tabEl) {
+                if (tabEl.hasClass('active')) {
+                    var prevTab = tabEl.prev('.tab-item');
+                    if (prevTab.length === 0) {
+                        prevTab = tabEl.next('.tab-item');
+                    }
+                    
+                    if (prevTab.length > 0) {
+                        prevTab.click();
+                    } else {
+                        switchToWelcome();
+                    }
+                }
+                tabEl.remove();
+            }
+            
+            tabsContainer.on('click', '.tab-item', function() {
+                var url = $(this).data('url');
+                tabsContainer.find('.tab-item').removeClass('active');
+                $(this).addClass('active');
+                
+                if (url === '/admin/welcome') {
+                    switchToWelcome();
+                } else {
+                    var title = $(this).text().trim();
+                    welcomePage.hide();
+                    mainIframe.style.display = 'block';
+                    if (mainIframe.src !== window.location.origin + url) {
+                        mainIframe.src = url;
+                    }
+                    $('#breadcrumbCurrent').text(title);
+                }
+            });
+            
+            $('.quick-shortcut').click(function() {
+                var url = $(this).data('url');
+                if (url) {
+                    var title = $(this).find('span').text();
+                    openTab(url, title);
+                } else {
+                    layer.msg('功能开发中...', {icon: 0});
+                }
+            });
+            
+            $('#refreshBtn').click(function() {
+                var activeTab = tabsContainer.find('.tab-item.active');
+                var url = activeTab.data('url');
+                
+                if (url === '/admin/welcome') {
+                    window.location.reload();
+                } else {
+                    mainIframe.contentWindow.location.reload();
+                    layer.msg('刷新成功', {icon: 1, time: 1000});
+                }
+            });
+            
+            $('#fullscreenBtn').click(function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                    $('#fullscreenBtn i').removeClass('fa-expand').addClass('fa-compress');
+                } else {
+                    document.exitFullscreen();
+                    $('#fullscreenBtn i').removeClass('fa-compress').addClass('fa-expand');
+                }
+            });
+            
+            document.addEventListener('fullscreenchange', function() {
+                if (!document.fullscreenElement) {
+                    $('#fullscreenBtn i').removeClass('fa-compress').addClass('fa-expand');
+                }
+            });
+            
+            $('#logoutBtn').click(function(e) {
+                e.preventDefault();
+                layer.confirm('确定要退出登录吗？', {
+                    icon: 3,
+                    title: '确认退出',
+                    btn: ['确定', '取消']
+                }, function(index) {
+                    window.location.href = '/auth/logout';
+                    layer.close(index);
+                });
+            });
+            
+            $('#notificationBtn').click(function(e) {
+                e.stopPropagation();
+                $('#notificationPanel').toggleClass('show');
+            });
+            
+            $(document).click(function(e) {
+                if (!$(e.target).closest('#notificationPanel, #notificationBtn').length) {
+                    $('#notificationPanel').removeClass('show');
+                }
+            });
+            
+            $('#markAllRead').click(function() {
+                $('.notification-item.unread').removeClass('unread');
+                $('.nav-badge').text('0').hide();
+                layer.msg('已全部标记为已读', {icon: 1, time: 1000});
+            });
+            
+            $('.notification-item').click(function() {
+                $(this).removeClass('unread');
+                var badge = $('.nav-badge');
+                var count = parseInt(badge.text()) - 1;
+                badge.text(Math.max(0, count));
+                if (count <= 0) badge.hide();
+            });
+            
+            $('.breadcrumb a[data-url]').click(function() {
+                var url = $(this).data('url');
+                if (url === '/admin/welcome') {
+                    switchToWelcome();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

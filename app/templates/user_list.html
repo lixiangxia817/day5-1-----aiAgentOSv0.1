@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理</title>
+    <link rel="stylesheet" href="/static/dist/layui-v2.13.6/layui/css/layui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --body-bg: #f3f4f6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--body-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            padding: 24px;
+        }
+        
+        .page-container {
+            max-width: 100%;
+        }
+        
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .page-stats {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .stat-badge {
+            padding: 6px 14px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-badge strong {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .search-box {
+            position: relative;
+            min-width: 280px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            height: 42px;
+            padding: 0 40px 0 44px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+        }
+        
+        .search-box input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .search-box .clear-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .search-box .clear-btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .filter-select {
+            height: 42px;
+            padding: 0 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            min-width: 120px;
+        }
+        
+        .filter-select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .btn {
+            height: 42px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8b5cf6 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-sm {
+            height: 32px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .card-body {
+            padding: 0;
+        }
+        
+        .layui-table {
+            margin: 0;
+            background: transparent;
+        }
+        
+        .layui-table thead tr {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .layui-table th {
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 14px 12px;
+            border: none;
+            font-size: 13px;
+        }
+        
+        .layui-table td {
+            padding: 14px 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border-color: var(--border-color);
+        }
+        
+        .layui-table tbody tr:hover {
+            background: rgba(59, 130, 246, 0.02);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .role-badge.admin {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .role-badge.user {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .action-btn.edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .action-btn.edit:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .action-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .action-btn.delete:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .time-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--primary-color);
+        }
+        
+        .empty-state-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease;
+        }
+        
+        .layui-laypage {
+            margin: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <div class="page-title-wrapper">
+                <h1 class="page-title"><i class="fas fa-users" style="color:#3b82f6; margin-right:10px;"></i>用户管理</h1>
+                <div class="page-stats">
+                    <span class="stat-badge">总计: <strong id="totalCount">0</strong> 个用户</span>
+                </div>
+            </div>
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="搜索用户名..." autocomplete="off">
+                    <button class="clear-btn" id="clearSearch"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="filter-group">
+                    <select class="filter-select" id="roleFilter">
+                        <option value="">全部角色</option>
+                        <option value="admin">管理员</option>
+                        <option value="user">普通用户</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="addBtn">
+                    <i class="fas fa-plus"></i>
+                    添加用户
+                </button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <input type="hidden" id="xsrf_token" value="{{ xsrf_token }}">
+                <table id="userTable" class="layui-table" lay-even lay-skin="nob"></table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/dist/layui-v2.13.6/layui/layui.js"></script>
+    <script>
+        layui.use(["table", "layer", "form"], function() {
+            var table = layui.table;
+            var layer = layui.layer;
+            var $ = layui.$;
+            
+            var loadIndex;
+            
+            var tableIns = table.render({
+                elem: "#userTable",
+                url: "/api/users",
+                method: "get",
+                page: true,
+                limit: 15,
+                limits: [10, 15, 20, 30, 50],
+                loading: true,
+                cols: [[
+                    {type: "checkbox", width: 50, fixed: "left"},
+                    {field: "id", title: "ID", width: 80, sort: true},
+                    {field: "username", title: "用户名", minWidth: 150, templet: function(d) {
+                        return `
+                            <div class="user-info">
+                                <div class="user-avatar">${d.username.charAt(0).toUpperCase()}</div>
+                                <div class="user-details">
+                                    <span class="user-name">${d.username}</span>
+                                </div>
+                            </div>
+                        `;
+                    }},
+                    {field: "role", title: "角色", width: 130, templet: function(d) {
+                        var roleClass = d.role === 'admin' ? 'admin' : 'user';
+                        var roleText = d.role === 'admin' ? '管理员' : '普通用户';
+                        var icon = d.role === 'admin' ? 'fa-crown' : 'fa-user';
+                        return `<span class="role-badge ${roleClass}"><i class="fas ${icon}"></i>${roleText}</span>`;
+                    }},
+                    {field: "create_at", title: "创建时间", width: 180, templet: function(d) {
+                        return `<span class="time-text"><i class="far fa-clock" style="margin-right:5px;"></i>${d.create_at}</span>`;
+                    }},
+                    {title: "操作", width: 150, fixed: "right", align: "center", templet: function(d) {
+                        var delBtn = d.username === 'admin' ? '' : 
+                            `<button class="action-btn delete" lay-event="del" title="删除"><i class="fas fa-trash"></i></button>`;
+                        return `
+                            <div class="action-cell">
+                                <button class="action-btn edit" lay-event="edit" title="编辑"><i class="fas fa-pen"></i></button>
+                                ${delBtn}
+                            </div>
+                        `;
+                    }}
+                ]],
+                done: function(res, curr, count) {
+                    $("#totalCount").text(count);
+                    layer.close(loadIndex);
+                }
+            });
+            
+            $("#searchInput").on("input", function() {
+                var val = $(this).val().trim();
+                if (val) {
+                    $("#clearSearch").css("display", "flex");
+                } else {
+                    $("#clearSearch").hide();
+                }
+                doSearch();
+            });
+            
+            $("#clearSearch").on("click", function() {
+                $("#searchInput").val("");
+                $(this).hide();
+                doSearch();
+            });
+            
+            $("#roleFilter").on("change", function() {
+                doSearch();
+            });
+            
+            function doSearch() {
+                var keyword = $("#searchInput").val().trim();
+                var role = $("#roleFilter").val();
+                
+                loadIndex = layer.load(2, {time: 10*1000});
+                
+                tableIns.reload({
+                    page: {curr: 1},
+                    where: {
+                        keyword: keyword,
+                        role: role
+                    },
+                    done: function() {
+                        layer.close(loadIndex);
+                    }
+                });
+            }
+            
+            table.on("tool(userTable)", function(obj) {
+                var data = obj.data;
+                
+                if (obj.event === "edit") {
+                    layer.open({
+                        title: '<i class="fas fa-edit" style="color:#3b82f6; margin-right:8px;"></i>编辑用户',
+                        type: 1,
+                        area: ['420px', 'auto'],
+                        shadeClose: true,
+                        resize: false,
+                        content: `
+                            <div style="padding: 30px 25px;">
+                                <div class="layui-form">
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:70px;">用户名</label>
+                                        <div class="layui-input-block" style="margin-left:100px;">
+                                            <input type="text" value="${data.username}" class="layui-input" id="editUsername" style="border-radius:8px; height:42px;">
+                                        </div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:70px;">角色</label>
+                                        <div class="layui-input-block" style="margin-left:100px;">
+                                            <select class="layui-input" id="editRole" style="border-radius:8px; height:42px;">
+                                                <option value="admin" ${data.role === 'admin' ? 'selected' : ''}>管理员</option>
+                                                <option value="user" ${data.role === 'user' ? 'selected' : ''}>普通用户</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:70px;">新密码</label>
+                                        <div class="layui-input-block" style="margin-left:100px;">
+                                            <input type="password" placeholder="不修改请留空" class="layui-input" id="editPassword" style="border-radius:8px; height:42px;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `,
+                        btn: ["确定", "取消"],
+                        yes: function(index) {
+                            var username = document.getElementById("editUsername").value.trim();
+                            var role = document.getElementById("editRole").value;
+                            var password = document.getElementById("editPassword").value;
+                            
+                            if (!username) {
+                                layer.msg("用户名不能为空", {icon: 2});
+                                return;
+                            }
+                            
+                            var formData = "action=edit&id=" + data.id + "&username=" + username + "&role=" + role;
+                            if (password) {
+                                formData += "&password=" + password;
+                            }
+                            formData += "&_xsrf=" + document.getElementById("xsrf_token").value;
+                            
+                            var xhr = new XMLHttpRequest();
+                            xhr.open("POST", "/api/users", true);
+                            xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                            xhr.onreadystatechange = function() {
+                                if (xhr.readyState === 4) {
+                                    if (xhr.status === 200) {
+                                        var response = JSON.parse(xhr.responseText);
+                                        if (response.code === 0) {
+                                            tableIns.reload();
+                                            layer.close(index);
+                                            layer.msg(response.msg, {icon: 1});
+                                        } else {
+                                            layer.msg(response.msg, {icon: 2});
+                                        }
+                                    }
+                                }
+                            };
+                            xhr.send(formData);
+                        }
+                    });
+                } else if (obj.event === "del") {
+                    layer.confirm(`确定要删除用户 "<strong style="color:#ef4444;">${data.username}</strong>" 吗？`, {
+                        icon: 3,
+                        title: '确认删除',
+                        btn: ['确定删除', '取消']
+                    }, function(index) {
+                        var xhr = new XMLHttpRequest();
+                        xhr.open("POST", "/api/users", true);
+                        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                        xhr.onreadystatechange = function() {
+                            if (xhr.readyState === 4) {
+                                if (xhr.status === 200) {
+                                    var response = JSON.parse(xhr.responseText);
+                                    if (response.code === 0) {
+                                        tableIns.reload();
+                                        layer.msg(response.msg, {icon: 1});
+                                    } else {
+                                        layer.msg(response.msg, {icon: 2});
+                                    }
+                                }
+                            }
+                        };
+                        xhr.send("action=delete&id=" + data.id + "&_xsrf=" + document.getElementById("xsrf_token").value);
+                        layer.close(index);
+                    });
+                }
+            });
+            
+            document.getElementById("addBtn").onclick = function() {
+                layer.open({
+                    title: '<i class="fas fa-user-plus" style="color:#3b82f6; margin-right:8px;"></i>添加用户',
+                    type: 1,
+                    area: ['420px', 'auto'],
+                    shadeClose: true,
+                    resize: false,
+                    content: `
+                        <div style="padding: 30px 25px;">
+                            <div class="layui-form">
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label" style="width:70px;">用户名</label>
+                                    <div class="layui-input-block" style="margin-left:100px;">
+                                        <input type="text" placeholder="请输入用户名" class="layui-input" id="addUsername" style="border-radius:8px; height:42px;">
+                                    </div>
+                                </div>
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label" style="width:70px;">密码</label>
+                                    <div class="layui-input-block" style="margin-left:100px;">
+                                        <input type="password" placeholder="请输入密码" class="layui-input" id="addPassword" style="border-radius:8px; height:42px;">
+                                    </div>
+                                </div>
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label" style="width:70px;">角色</label>
+                                    <div class="layui-input-block" style="margin-left:100px;">
+                                        <select class="layui-input" id="addRole" style="border-radius:8px; height:42px;">
+                                            <option value="user">普通用户</option>
+                                            <option value="admin">管理员</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    btn: ["确定添加", "取消"],
+                    yes: function(index) {
+                        var username = document.getElementById("addUsername").value.trim();
+                        var password = document.getElementById("addPassword").value;
+                        var role = document.getElementById("addRole").value;
+                        
+                        if (!username || !password) {
+                            layer.msg("用户名和密码不能为空", {icon: 2});
+                            return;
+                        }
+                        
+                        var xhr = new XMLHttpRequest();
+                        xhr.open("POST", "/api/users", true);
+                        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                        xhr.onreadystatechange = function() {
+                            if (xhr.readyState === 4) {
+                                if (xhr.status === 200) {
+                                    var response = JSON.parse(xhr.responseText);
+                                    if (response.code === 0) {
+                                        tableIns.reload();
+                                        layer.close(index);
+                                        layer.msg(response.msg, {icon: 1});
+                                    } else {
+                                        layer.msg(response.msg, {icon: 2});
+                                    }
+                                }
+                            }
+                        };
+                        xhr.send("action=add&username=" + username + "&password=" + password + "&role=" + role + "&_xsrf=" + document.getElementById("xsrf_token").value);
+                    }
+                });
+            };
+        });
+    </script>
+</body>
+</html>
